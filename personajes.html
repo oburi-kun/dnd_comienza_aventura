@@ -62,36 +62,36 @@ body {
   margin: 12px auto;
 }
 
-/* ── TABS DE PERSONAJE ── */
-.char-tabs {
+/* ── SELECTOR DE PERSONAJE ── */
+.char-selector-wrap {
   display: flex;
   justify-content: center;
-  gap: 6px;
   padding: 0 1rem 1rem;
-  flex-wrap: wrap;
 }
-.char-tab {
+.char-selector {
   font-family: 'Cinzel', serif;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  padding: 8px 16px;
-  border: 1.5px solid var(--gold-dk);
-  border-radius: 6px 6px 0 0;
-  background: rgba(0,0,0,.4);
-  color: var(--gold);
+  padding: 10px 40px 10px 16px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(0,0,0,.5);
+  color: var(--gold-lt);
   cursor: pointer;
-  letter-spacing: .08em;
-  transition: all .2s;
-  position: relative;
+  letter-spacing: .06em;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f0d060' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  transition: border-color .2s, box-shadow .2s;
 }
-.char-tab:hover { background: rgba(201,162,39,.15); }
-.char-tab.active {
-  background: var(--parch);
-  color: var(--ink);
-  border-color: var(--gold);
-  border-bottom-color: var(--parch);
-}
-.char-tab .raza-icon { margin-right: 5px; }
+.char-selector:focus { outline: none; border-color: var(--gold-lt); box-shadow: 0 0 0 3px rgba(201,162,39,.25); }
+.char-selector option { background: #1a1208; color: var(--gold-lt); }
 
 /* ── PANEL DE PERSONAJE ── */
 .char-panel { display: none; padding: 0 1rem 2rem; }
@@ -526,7 +526,9 @@ body {
 .status-err     { background:#fff3f3; color:#8b1a1a; border:1px solid #f5c0c0; }
 </style>
 
-<div class="char-tabs" id="tabs"></div>
+<div class="char-selector-wrap">
+  <select class="char-selector" id="char-select" onchange="switchChar(this.value)"></select>
+</div>
 <div id="panels"></div>
 
 <script>
@@ -683,31 +685,30 @@ function loadPersonajes() {
 
 // ── RENDER ────────────────────────────────────────────────────────────────
 function renderTabs() {
-  var tabsEl = document.getElementById('tabs');
+  var selectEl = document.getElementById('char-select');
   var panelsEl = document.getElementById('panels');
-  tabsEl.innerHTML = '';
+  selectEl.innerHTML = '';
   panelsEl.innerHTML = '';
   charIds.forEach(function(id, i) {
     var c = parseFila(rawData[id][0]);
-    var tab = document.createElement('button');
-    tab.className = 'char-tab' + (i === 0 ? ' active' : '');
-    tab.id = 'tab_' + id;
-    tab.innerHTML = c.icon + ' ' + c.nombre.split(' ')[0];
-    tab.onclick = function() { switchChar(id); };
-    tabsEl.appendChild(tab);
+    var opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = c.icon + ' ' + c.nombre;
+    selectEl.appendChild(opt);
     var panel = document.createElement('div');
     panel.className = 'char-panel' + (i === 0 ? ' active' : '');
     panel.id = 'panel_' + id;
     panel.innerHTML = buildPanel(id);
     panelsEl.appendChild(panel);
   });
+  if (charIds.length) selectEl.value = charIds[0];
 }
 
 function switchChar(id) {
-  document.querySelectorAll('.char-tab').forEach(function(t) { t.classList.remove('active'); });
   document.querySelectorAll('.char-panel').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById('tab_' + id).classList.add('active');
   document.getElementById('panel_' + id).classList.add('active');
+  var selectEl = document.getElementById('char-select');
+  if (selectEl) selectEl.value = id;
 }
 
 function buildPanel(id) {
