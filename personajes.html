@@ -505,6 +505,26 @@ body {
 .nivel-btn:active { transform:scale(.9); }
 .nivel-bonus { font-size:11px; color:var(--green); font-family:'Cinzel',serif; font-weight:600; letter-spacing:.04em; margin-left:auto; }
 .moneda-icon { font-size: 16px; }
+
+/* ── RETRATO DE PERSONAJE ── */
+.char-portrait {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 16px rgba(0,0,0,.6), inset 0 0 0 1px rgba(201,162,39,.2);
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ── VIDA BAJO EL HEADER ── */
+.vida-section-body {
+  background: rgba(0,0,0,.18);
+  border-bottom: 2px solid rgba(201,162,39,.25);
+  padding: 12px 18px;
+  text-align: center;
+}
 </style>
 </head>
 <body>
@@ -583,12 +603,13 @@ function fetchSheet(sheetName) {
 // ── PARSEAR FILA EN ESTRUCTURA DE PERSONAJE ───────────────────────────────
 function parseFila(row) {
   return {
-    id:     row.id,
-    nombre: row.nombre,
-    raza:   row.raza,
-    clase:  row.clase,
-    icon:   row.icon,
-    nivel:  parseInt(row.nivel) || 1,
+    id:        row.id,
+    nombre:    row.nombre,
+    raza:      row.raza,
+    clase:     row.clase,
+    icon:      row.icon,
+    imagen_url: row.imagen_url || '',
+    nivel:     parseInt(row.nivel) || 1,
     vidaMax: parseInt(row.vida_max) || 10,
     atributos: (row.atributos || '').split(',').map(function(s) { return s.trim(); }),
     ataques: [
@@ -747,18 +768,19 @@ function buildPanel(id) {
           c.atributos.map(function(a) { return '<span class="attr-pill">' + a + '</span>'; }).join('') +
         '</div>' +
       '</div>' +
-      '<div class="vida-section">' +
-        '<div class="vida-label">✦ Puntos de Vida ✦</div>' +
-        '<div class="vida-controls">' +
-          '<button class="vida-btn plus" onclick="cambiarVida(&quot;' + id + '&quot;,' + vidaMaxActual + ',+1)">+</button>' +
-          '<div>' +
-            '<div class="vida-num ' + vidaCls + '" id="vida_' + id + '">' + vidaTxt + '</div>' +
-            '<div class="vida-max-label" id="vida_max_' + id + '">de ' + vidaMaxActual + '</div>' +
-          '</div>' +
-          '<button class="vida-btn minus" onclick="cambiarVida(&quot;' + id + '&quot;,' + vidaMaxActual + ',-1)">−</button>' +
+      '<img class="char-portrait" src="' + c.imagen_url + '" alt="' + c.nombre + '" onerror="this.style.display=\'none\'">' +
+    '</div>' +
+    '<div class="vida-section-body">' +
+      '<div class="vida-label">✦ Puntos de Vida ✦</div>' +
+      '<div class="vida-controls">' +
+        '<button class="vida-btn plus" onclick="cambiarVida(&quot;' + id + '&quot;,' + vidaMaxActual + ',+1)">+</button>' +
+        '<div>' +
+          '<div class="vida-num ' + vidaCls + '" id="vida_' + id + '">' + vidaTxt + '</div>' +
+          '<div class="vida-max-label" id="vida_max_' + id + '">de ' + vidaMaxActual + '</div>' +
         '</div>' +
-        '<div class="vida-hearts" id="hearts_' + id + '">' + hearts + '</div>' +
+        '<button class="vida-btn minus" onclick="cambiarVida(&quot;' + id + '&quot;,' + vidaMaxActual + ',-1)">−</button>' +
       '</div>' +
+      '<div class="vida-hearts" id="hearts_' + id + '">' + hearts + '</div>' +
     '</div>' +
     '<div class="card-body">' +
       '<div class="card-section" id="atk_section_' + id + '">' +
